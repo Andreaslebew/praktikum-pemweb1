@@ -8,16 +8,18 @@
 </head>
 <body>
     <h1>Daftar Mahasiswa</h1>
+
     @if (session('success'))
         <div class="alert alert-success" role="status">
             {{ session('success') }}
         </div>
     @endif
-    <p>
-        <a href="{{ route('mahasiswa.create') }}" class="btn-tambah">
-            Tambah Data Mahasiswa
-        </a>
-    </p>
+
+    <!-- Tombol Tambah hanya muncul jika login sebagai Admin -->
+    @if (auth()->user()->isAdmin())
+        <a href="{{ route('mahasiswa.create') }}">+ Tambah Mahasiswa</a>
+    @endif
+
     <table border="1" cellpadding="10">
         <thead>
             <tr>
@@ -35,26 +37,18 @@
                     <td>{{ $mhs->nama }}</td>
                     <td>{{ $mhs->nim }}</td>
                     <td>{{ $mhs->jurusan }}</td>
+                    <!-- Di dalam perulangan tabel data mahasiswa -->
                     <td>
-                        <div class="actions">
-                            <a href="{{ route('mahasiswa.show', $mhs->id) }}"
-                            class="btn btn-detail btn-sm">Detail</a>
+                        <a href="{{ route('mahasiswa.show', $mhs->id) }}">Detail</a>
 
-                            <a href="{{ route('mahasiswa.edit', $mhs->id) }}"
-                            class="btn btn-edit btn-sm">Edit</a>
-
-                            <form action="{{ route('mahasiswa.destroy', $mhs->id) }}"
-                                method="POST"
-                                class="inline-form"
-                                onsubmit="return confirm('Yakin ingin menghapus data mahasiswa ini?')">
+                        @if (auth()->user()->isAdmin())
+                            | <a href="{{ route('mahasiswa.edit', $mhs->id) }}">Edit</a>
+                            | <form action="{{ route('mahasiswa.destroy', $mhs->id) }}" method="POST" style="display:inline;">
                                 @csrf
                                 @method('DELETE')
-
-                                <button type="submit" class="btn btn-danger btn-sm">
-                                    Hapus
-                                </button>
+                                <button type="submit" onclick="return confirm('Yakin ingin menghapus data ini?')">Hapus</button>
                             </form>
-                        </div>
+                        @endif
                     </td>
                 </tr>
             @endforeach
